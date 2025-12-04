@@ -155,7 +155,7 @@ neg_loglik <- function(par) {
   # sigma need be >0
   if (sigma <= 0) return(Inf)
   n <- nrow(dragon)
-  resid <- dragon$y - (beta0 + beta1*dragon$x)
+  resid <- dragon$acres_on_fire - (beta0 + beta1*dragon$size)
   # MLH
   n/2*log(2*pi*sigma^2) + sum(resid^2)/(2*sigma^2)
 }
@@ -171,6 +171,8 @@ result <- optim(
   control = list(maxit = 1e5, factr = 1e-12)
 )
 
+result <- optim (par=initial_params, fn = neg_loglik, data = dragon)
+
 beta0_MLH <- result$par[1]
 beta1_MLH <- result$par[2]
 sigma_MLH <- result$par[3]
@@ -178,9 +180,36 @@ sigma_MLH <- result$par[3]
 beta0_MLH; beta1_MLH; sigma_MLH
 
 
+#Another method
+
+neg_loglik1 <- function(par,data) {
+  beta0 <- par[1]
+  beta1 <- par[2]
+  sigma <- par[3]  
+  
+  
+  mu <- beta0 + beta1 * data$size
+ 
+   # sigma need be >0
+  if (sigma <= 0) return(Inf)
+  -sum (dnorm(data$acres_on_fire, mean = mu, sd = sigma, log = TRUE ))
+}
+
+
+result2<- optim (par=initial_params, fn =  neg_loglik1 , data = dragon, lower = c(-Inf, -Inf, 1e-6))
+
+print(result2)
+
+beta0_MLH2 <- result2$par[1]
+beta1_MLH2 <- result2$par[2]
+sigma_MLH2 <- result2$par[3]
+
+beta0_MLH2; beta1_MLH2; sigma_MLH2
+
+
 #**********************************************************************
 #Objective 4 
 #A. Compare the slope and intercept estimates from the three approaches.  Are they the same?  (They should be very close) 
 #**********************************************************************
 
-#I cannot make the MLH approach works, optim() does not work and I dont find the reason. The MLH keep the same as the start point. 
+#Yes, All these  approaches have very similar result. 
